@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel administrativo — Larilu Salgados</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-pagina="admin">
+
+<div id="montagem-header"></div>
+
+<main>
+  <section class="secao">
+    <div class="container">
+      <div class="secao__cabecalho">
+        <div>
+          <h2>Painel administrativo</h2>
+          <p>Gestão de cardápio, estoque e relatórios gerenciais. Você está logado como
+             <strong id="cargoUsuario">—</strong>, e só aparecem aqui as ações que o seu
+             cargo tem permissão de fazer.</p>
+        </div>
+      </div>
+
+      <div class="abas" id="abasAdmin">
+        <button class="aba ativa exige-relatorios" data-aba="relatorios">Relatórios</button>
+        <button class="aba" data-aba="produtos">Produtos</button>
+        <button class="aba exige-estoque" data-aba="estoque">Estoque</button>
+        <button class="aba somente-dono" data-aba="equipe">Equipe</button>
+      </div>
+
+      <!-- ABA RELATÓRIOS -->
+      <div class="painel-aba ativo" id="painel-relatorios">
+        <div class="grade-stats" id="statsRelatorios">
+          <div class="stat-cartao"><div class="stat-cartao__rotulo">Faturamento (mês atual)</div><div class="stat-cartao__valor rosa" id="statFaturamento">—</div></div>
+          <div class="stat-cartao"><div class="stat-cartao__rotulo">Pedidos no mês</div><div class="stat-cartao__valor" id="statPedidos">—</div></div>
+          <div class="stat-cartao"><div class="stat-cartao__rotulo">Itens com estoque baixo</div><div class="stat-cartao__valor" id="statEstoqueBaixo">—</div></div>
+        </div>
+        <div class="grade-graficos">
+          <div class="grafico-cartao">
+            <h3>Vendas por categoria de salgado</h3>
+            <canvas id="graficoVendasCategoria"></canvas>
+          </div>
+          <div class="grafico-cartao">
+            <h3>Faturamento mensal</h3>
+            <canvas id="graficoFaturamentoMensal"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA PRODUTOS -->
+      <div class="painel-aba" id="painel-produtos">
+        <div class="barra-acoes">
+          <div class="campo-busca" style="max-width:320px;">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input type="search" id="buscaProdutosAdmin" placeholder="Buscar produto...">
+          </div>
+          <button class="btn btn-primario exige-cadastrar" id="botaoNovoProduto">+ Novo salgado</button>
+        </div>
+        <div class="envoltorio-tabela">
+          <table class="tabela-dados">
+            <thead>
+              <tr><th>Cód.</th><th>Nome</th><th>Categoria</th><th>Preço</th><th>Status</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="corpoTabelaProdutos">
+              <tr><td colspan="6" class="texto-centro" style="padding:30px;"><span class="spinner spinner--roxo"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ABA ESTOQUE -->
+      <div class="painel-aba" id="painel-estoque">
+        <div class="barra-acoes">
+          <h3 style="margin:0;">Controle de estoque</h3>
+        </div>
+        <div class="envoltorio-tabela">
+          <table class="tabela-dados">
+            <thead>
+              <tr><th>Produto</th><th>Qtd. atual</th><th>Qtd. mínima</th><th>Situação</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="corpoTabelaEstoque">
+              <tr><td colspan="5" class="texto-centro" style="padding:30px;"><span class="spinner spinner--roxo"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ABA EQUIPE (somente o dono da loja vê e acessa esta aba) -->
+      <div class="painel-aba" id="painel-equipe">
+        <div class="barra-acoes">
+          <h3 style="margin:0;">Equipe da loja</h3>
+          <button class="btn btn-primario" id="botaoNovoMembro">+ Novo membro</button>
+        </div>
+        <p style="color:var(--cor-texto-suave); font-size:.9rem; margin-top:-6px;">
+          Marque as caixinhas para dar ou tirar uma permissão. A alteração vale na hora,
+          sem precisar a pessoa logar de novo.
+        </p>
+        <div class="envoltorio-tabela">
+          <table class="tabela-dados">
+            <thead>
+              <tr>
+                <th>Nome</th><th>Cargo</th>
+                <th>Comprar</th><th>Cadastrar</th><th>Editar</th>
+                <th>Apagar</th><th>Estoque</th><th>Relatórios</th>
+              </tr>
+            </thead>
+            <tbody id="corpoTabelaEquipe">
+              <tr><td colspan="8" class="texto-centro" style="padding:30px;"><span class="spinner spinner--roxo"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="montagem-footer"></div>
+
+<!-- Modal: criar/editar produto -->
+<div class="sobreposicao-modal" id="modalProduto">
+  <div class="modal">
+    <div class="modal__topo">
+      <h3 id="tituloModalProduto">Novo salgado</h3>
+      <button class="modal__fechar" id="fecharModalProduto">✕</button>
+    </div>
+    <form id="formProduto">
+      <input type="hidden" id="produtoId">
+      <div class="campo">
+        <label for="produtoNome">Nome</label>
+        <input type="text" id="produtoNome" required placeholder="Ex: Coxinha de frango">
+      </div>
+      <div class="campo">
+        <label for="produtoDescricao">Descrição</label>
+        <textarea id="produtoDescricao" rows="2" placeholder="Breve descrição do salgado"></textarea>
+      </div>
+      <div class="linha-campos">
+        <div class="campo">
+          <label for="produtoPreco">Preço (R$)</label>
+          <input type="number" id="produtoPreco" step="0.01" min="0" required placeholder="6.90">
+        </div>
+        <div class="campo">
+          <label for="produtoCategoria">Categoria</label>
+          <select id="produtoCategoria" required></select>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="produtoImagem">URL da imagem <span class="opcional">(opcional)</span></label>
+        <input type="url" id="produtoImagem" placeholder="https://...">
+      </div>
+      <div class="campo">
+        <label for="produtoAtivo">Situação</label>
+        <select id="produtoAtivo">
+          <option value="true">Ativo no cardápio</option>
+          <option value="false">Inativo</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primario btn-bloco" id="botaoSalvarProduto">Salvar salgado</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: movimentar estoque -->
+<div class="sobreposicao-modal" id="modalEstoque">
+  <div class="modal">
+    <div class="modal__topo">
+      <h3>Ajustar estoque</h3>
+      <button class="modal__fechar" id="fecharModalEstoque">✕</button>
+    </div>
+    <form id="formEstoque">
+      <input type="hidden" id="estoqueId">
+      <input type="hidden" id="estoqueIdProduto">
+      <p id="estoqueProdutoNome" style="font-weight:700; color:var(--cor-roxo-escuro);"></p>
+      <div class="linha-campos">
+        <div class="campo">
+          <label for="estoqueQuantidadeAtual">Quantidade atual</label>
+          <input type="number" id="estoqueQuantidadeAtual" min="0" required>
+        </div>
+        <div class="campo">
+          <label for="estoqueQuantidadeMinima">Quantidade mínima</label>
+          <input type="number" id="estoqueQuantidadeMinima" min="0" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primario btn-bloco">Salvar estoque</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: novo membro da equipe (funcionário ou dono) -->
+<div class="sobreposicao-modal" id="modalMembro">
+  <div class="modal">
+    <div class="modal__topo">
+      <h3>Novo membro da equipe</h3>
+      <button class="modal__fechar" id="fecharModalMembro">✕</button>
+    </div>
+    <form id="formMembro">
+      <div class="campo">
+        <label for="membroNome">Nome completo</label>
+        <input type="text" id="membroNome" required>
+      </div>
+      <div class="linha-campos">
+        <div class="campo">
+          <label for="membroEmail">E-mail</label>
+          <input type="email" id="membroEmail" required>
+        </div>
+        <div class="campo">
+          <label for="membroSenha">Senha</label>
+          <input type="password" id="membroSenha" minlength="6" required>
+        </div>
+      </div>
+      <div class="linha-campos">
+        <div class="campo">
+          <label for="membroTelefone">Telefone</label>
+          <input type="text" id="membroTelefone" required placeholder="(48) 99999-0000">
+        </div>
+        <div class="campo">
+          <label for="membroCpf">CPF</label>
+          <input type="text" id="membroCpf" required placeholder="000.000.000-00">
+        </div>
+      </div>
+      <div class="campo">
+        <label for="membroCargo">Cargo</label>
+        <select id="membroCargo" required>
+          <option value="FUNCIONARIO">Funcionário (cadastra, edita e mexe no estoque)</option>
+          <option value="DONO">Dono (acesso total, igual ao seu)</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primario btn-bloco">Cadastrar membro</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/cart.js"></script>
+<script src="../js/toast.js"></script>
+<script src="../js/cpf.js"></script>
+<script src="../js/nav.js"></script>
+<script src="../js/admin.js"></script>
+</body>
+</html>

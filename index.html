@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrar — Larilu Salgados</title>
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body data-pagina="login">
+
+<div id="montagem-header"></div>
+
+<main class="pagina-form">
+  <div class="container">
+    <div class="cartao-form">
+      <div class="cartao-form__topo">
+        <svg class="marca__selo" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin:0 auto 12px;">
+          <circle cx="20" cy="20" r="20" fill="#7C2E96"/>
+          <path d="M12 24c0-6 4-11 8-11s8 5 8 11-3.5 8-8 8-8-2-8-8Z" fill="#F0A93B"/>
+          <path d="M14 21c1.2-3 3.4-5 6-5s4.8 2 6 5" stroke="#5C1E73" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <h2>Bem-vindo(a) de volta</h2>
+        <p>Entre para acompanhar seus pedidos e finalizar compras.</p>
+      </div>
+
+      <div class="mensagem-alerta erro" id="mensagemErro"></div>
+      <div class="mensagem-alerta sucesso" id="mensagemAvisoExpirado" style="display:none;"></div>
+
+      <form id="formLogin" novalidate>
+        <div class="campo">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" name="email" placeholder="voce@email.com" required autocomplete="email">
+          <div class="campo-erro" id="erroEmail">Informe um e-mail válido.</div>
+        </div>
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <input type="password" id="senha" name="senha" placeholder="••••••••" required autocomplete="current-password">
+          <div class="campo-erro" id="erroSenha">A senha é obrigatória.</div>
+        </div>
+        <button type="submit" class="btn btn-primario btn-bloco" id="botaoEntrar">Entrar</button>
+      </form>
+
+      <p class="rodape-form">Ainda não tem conta? <a href="./html/cadastro.html" style="color:var(--cor-rosa-escuro); font-weight:700;">Cadastre-se</a></p>
+
+      <div class="divisor-ou"><span>ou</span></div>
+
+      <a href="./html/inicio.html" class="btn btn-secundario btn-bloco">Entrar sem fazer login</a>
+      <p class="aviso-visitante">
+        Sem login você pode ver o cardápio e buscar salgados,
+        mas não consegue adicionar itens ao carrinho nem finalizar pedidos.
+      </p>
+    </div>
+  </div>
+</main>
+
+<div id="montagem-footer"></div>
+
+<script src="./js/config.js"></script>
+<script src="./js/auth.js"></script>
+<script src="./js/api.js"></script>
+<script src="./js/cart.js"></script>
+<script src="./js/toast.js"></script>
+<script src="./js/nav.js"></script>
+<script src="./js/login.js"></script>
+</body>
+</html>

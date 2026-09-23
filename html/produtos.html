@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cardápio — Larilu Salgados</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-pagina="produtos">
+
+<div id="montagem-header"></div>
+
+<main>
+  <section class="secao" style="padding-bottom:0;">
+    <div class="container">
+      <div class="secao__cabecalho">
+        <div>
+          <h2>Cardápio</h2>
+          <p>Busque pelo nome do salgado ou filtre por categoria. O estoque é atualizado em tempo real.</p>
+        </div>
+      </div>
+
+      <div class="barra-busca">
+        <div class="campo-busca">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input type="search" id="campoBuscaNome" placeholder="Buscar salgado por nome... (ex: coxinha)">
+        </div>
+      </div>
+
+      <div class="trilha-categorias" id="trilhaCategorias">
+        <span class="pilula-categoria skeleton" style="width:100px;height:40px;"></span>
+        <span class="pilula-categoria skeleton" style="width:120px;height:40px;"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao">
+    <div class="container">
+      <div class="grade-produtos" id="gradeProdutos">
+        <div class="cartao-esqueleto skeleton"></div>
+        <div class="cartao-esqueleto skeleton"></div>
+        <div class="cartao-esqueleto skeleton"></div>
+        <div class="cartao-esqueleto skeleton"></div>
+        <div class="cartao-esqueleto skeleton"></div>
+        <div class="cartao-esqueleto skeleton"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="montagem-footer"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/cart.js"></script>
+<script src="../js/toast.js"></script>
+<script src="../js/nav.js"></script>
+<script src="../js/home.js"></script>
+<script src="../js/produtos.js"></script>
+</body>
+</html>

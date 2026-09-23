@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meus pedidos — Larilu Salgados</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-pagina="pedidos">
+
+<div id="montagem-header"></div>
+
+<main>
+  <section class="secao">
+    <div class="container">
+      <div class="secao__cabecalho">
+        <div>
+          <h2>Meus pedidos</h2>
+          <p>Histórico de compras e status de entrega da sua conta.</p>
+        </div>
+      </div>
+
+      <div class="layout-perfil">
+        <nav class="menu-perfil">
+          <a href="perfil.html">👤 Meus dados</a>
+          <a href="pedidos.html" class="ativo">📦 Meus pedidos</a>
+          <a href="carrinho.html">🛒 Carrinho</a>
+        </nav>
+
+        <div id="conteudoPedidos" class="cartao-conteudo">
+          <div class="texto-centro" style="padding:40px 0;">
+            <span class="spinner spinner--roxo" style="margin:0 auto;"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="montagem-footer"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/cart.js"></script>
+<script src="../js/toast.js"></script>
+<script src="../js/nav.js"></script>
+<script src="../js/pedidos.js"></script>
+</body>
+</html>
