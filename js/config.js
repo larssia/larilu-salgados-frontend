@@ -4,7 +4,7 @@
    Ex: 'https://larilu-salgados-api.up.railway.app'
    ========================================================= */
 const APP_CONFIG = {
-API_BASE_URL: 'https://larilu-salgados-backend-production-9924b7ee.up.railway.app/',
+API_BASE_URL: 'https://larilu-salgados-backend-production-9924b7ee.up.railway.app',
 
   // Regra de desconto do carrinho (não veio especificada no documento
   // original — assumimos: 10% de desconto acima de R$ 60,00 em produtos,
