@@ -15,6 +15,7 @@
      PATCH /usuarios/:id
      POST  /pedidos
      GET   /pedidos/meus-pedidos
+     GET   /produtos/painel                    (admin — inclui os inativos)
      POST/PUT/PATCH/DELETE /produtos(/:id)     (admin)
      POST/PUT /estoque(/:id)                   (admin)
      GET  /relatorios/vendas
@@ -105,6 +106,10 @@ const Api = {
   // ---------- PRODUTOS ----------
   listarProdutos(){
     return this._requisicao('/produtos');
+  },
+  // Painel admin: traz também os produtos inativos, para poder reativá-los
+  listarProdutosPainel(){
+    return this._requisicao('/produtos/painel', { autenticado: true });
   },
   buscarProdutos({ nome = '', categoria = '' } = {}){
     const parametros = new URLSearchParams();

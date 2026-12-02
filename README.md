@@ -31,6 +31,7 @@ larilu-salgados/
 │   ├── server.js                # Ponto de entrada da API
 │   ├── sync.js                  # Sincroniza/recria as tabelas no MySQL
 │   ├── criarDono.js             # Cria o primeiro DONO da loja (npm run dono)
+│   ├── seed.js                  # Cardápio inicial: categorias + salgados com estoque (npm run seed)
 │   ├── rest_client.http         # Testes de integração (extensão REST Client)
 │   └── var_ambiente_env_exemplo.txt  # Exemplo de variáveis de ambiente (.env)
 │
@@ -72,7 +73,12 @@ larilu-salgados/
    ```
    Isso cria o login `dono@larilusalgados.com.br` / senha `dono123`
    (pode editar os dados em `backend/criarDono.js` antes de rodar).
-5. Suba a API:
+5. (Opcional) Cadastre o cardápio inicial — 4 categorias e 14 salgados já
+   com estoque. Só roda se o banco ainda não tiver categorias:
+   ```bash
+   npm run seed
+   ```
+6. Suba a API:
    ```bash
    npm run dev    # com nodemon (recarrega sozinho)
    # ou
@@ -80,7 +86,7 @@ larilu-salgados/
    ```
    A API sobe por padrão em `http://localhost:3000`.
 
-6. Use o arquivo `rest_client.http` (extensão **REST Client** do VSCode) para
+7. Use o arquivo `rest_client.http` (extensão **REST Client** do VSCode) para
    testar todas as rotas — cadastro, login, equipe/permissões, produtos,
    estoque, pedidos e relatórios.
 
@@ -144,3 +150,21 @@ As permissões padrão de cada cargo ficam centralizadas em
 - Senhas criptografadas com `bcrypt`; rotas privadas protegidas por
   `jsonwebtoken` (retornam `401` se o token estiver ausente, inválido ou
   expirado).
+- O checkout acontece numa **transação**: confere o estoque de cada item,
+  calcula desconto e frete no servidor, grava o pedido, os itens e a entrega e
+  dá baixa no estoque. Se qualquer passo falhar, nada é salvo pela metade.
+- Preço, desconto e frete são sempre recalculados no backend — o front manda
+  só os produtos e as quantidades.
+- **Cancelar** (status `CANCELADO`) ou **apagar** um pedido devolve os itens ao
+  estoque. Pedido cancelado não pode ser reaberto.
+- Salgado que já foi vendido não pode ser apagado (os pedidos antigos perderiam
+  a referência): o painel avisa para marcá-lo como **Inativo**. Inativos somem
+  do cardápio, mas continuam no painel (`GET /produtos/painel`) para poder
+  reativar.
+- Categoria com produtos e usuário com pedidos também não podem ser apagados.
+- O cliente só consulta os próprios pedidos e entregas; quem tem
+  `pode_ver_relatorios` vê todos.
+- O endereço de entrega fica no perfil (com ViaCEP) e é obrigatório para
+  finalizar o pedido.
+- Login com e-mail inexistente ou senha errada responde a mesma mensagem
+  (`401 E-mail ou senha incorretos.`), para não revelar quais e-mails existem.

@@ -98,11 +98,10 @@
     botao.disabled = true;
     botao.innerHTML = '<span class="spinner"></span> Enviando pedido...';
 
+    // Só os produtos e as quantidades vão para o backend.
+    // Preço, desconto e frete são recalculados no servidor (ninguém muda o preço pelo navegador).
     const payload = {
-      itens: resumo.itens.map(i => ({ idProduto: i.codProduto, quantidade: i.quantidade, precoUnitario: i.preco })),
-      valorSubtotal: Number((resumo.subtotal - resumo.desconto).toFixed(2)),
-      valorFrete: Number(resumo.frete.toFixed(2)),
-      valorTotal: Number(resumo.total.toFixed(2))
+      itens: resumo.itens.map(i => ({ idProduto: i.codProduto, quantidade: i.quantidade }))
     };
 
     try {
@@ -114,6 +113,11 @@
       Toast.erro(erro.message || 'Não foi possível finalizar o pedido.');
       botao.disabled = false;
       botao.textContent = 'Finalizar pedido';
+
+      // Sem endereço cadastrado (ex: funcionário criado pelo painel): manda completar no perfil
+      if (erro.message && erro.message.includes('endereço')){
+        setTimeout(() => window.location.href = Caminho.pagina('perfil.html') + '?endereco=1', 1600);
+      }
     }
   }
 })();

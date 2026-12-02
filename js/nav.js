@@ -4,9 +4,9 @@
    / admin), conforme a divisão pública x privada do sistema.
    ========================================================= */
 (function () {
-  const paginaAtual = document.body.dataset.pagina || '';
-
-  const linkAtivo = (chave) => (chave === paginaAtual ? 'ativo' : '');
+  // Lê a página na hora de montar o header (o script pode ser carregado no
+  // <head>, quando o <body> ainda não existe — como no inicio.html)
+  const linkAtivo = (chave) => (chave === (document.body.dataset.pagina || '') ? 'ativo' : '');
 
   const marcaSvg = `
     <svg class="marca__selo" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -17,7 +17,7 @@
       <circle cx="23.5" cy="19" r="1.1" fill="#5C1E73"/>
     </svg>`;
 
-  const headerHtml = `
+  const montarHeaderHtml = () => `
     <div class="faixa-promo">
       Retirada e entrega em Florianópolis · <strong>Frete grátis</strong> em compras acima de R$ 100
     </div>
@@ -68,7 +68,7 @@
     </header>
   `;
 
-  const footerHtml = `
+  const montarFooterHtml = () => `
     <footer class="rodape">
       <div class="container">
         <div class="rodape__grade">
@@ -98,8 +98,8 @@
   document.addEventListener('DOMContentLoaded', () => {
     const montagemHeader = document.getElementById('montagem-header');
     const montagemFooter = document.getElementById('montagem-footer');
-    if (montagemHeader) montagemHeader.innerHTML = headerHtml;
-    if (montagemFooter) montagemFooter.innerHTML = footerHtml;
+    if (montagemHeader) montagemHeader.innerHTML = montarHeaderHtml();
+    if (montagemFooter) montagemFooter.innerHTML = montarFooterHtml();
 
     aplicarEstadoSessao();
     ligarEventosNav();
@@ -111,19 +111,20 @@
     const temPainel = Auth.temAcessoAoPainel();
     const usuario = Auth.getUsuario();
 
+    // A classe .liberado mostra o elemento (o CSS esconde por padrão)
     document.querySelectorAll('.somente-logado').forEach(el => {
-      el.style.display = logado ? (el.classList.contains('menu-usuario') ? 'block' : '') : 'none';
+      el.classList.toggle('liberado', logado);
     });
     document.querySelectorAll('.somente-visitante').forEach(el => {
       el.style.display = logado ? 'none' : 'flex';
     });
     // O Painel só aparece para quem tem alguma permissão de gestão
     document.querySelectorAll('.somente-painel').forEach(el => {
-      el.style.display = (logado && temPainel) ? '' : 'none';
+      el.classList.toggle('liberado', logado && temPainel);
     });
     // Algumas áreas (como Equipe) são só do dono da loja
     document.querySelectorAll('.somente-dono').forEach(el => {
-      el.style.display = (logado && Auth.ehDono()) ? '' : 'none';
+      el.classList.toggle('liberado', logado && Auth.ehDono());
     });
 
     if (logado && usuario){

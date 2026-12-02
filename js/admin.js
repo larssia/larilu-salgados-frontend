@@ -83,9 +83,12 @@
     const abas = Array.from(document.querySelectorAll('.aba'));
     const abaAtiva = abas.find(b => b.classList.contains('ativa'));
 
-    if (abaAtiva && abaAtiva.style.display !== 'none') return;
+    // Confere o display calculado (vale tanto para o style quanto para o CSS)
+    const visivel = (botao) => getComputedStyle(botao).display !== 'none';
 
-    const primeiraLiberada = abas.find(b => b.style.display !== 'none');
+    if (abaAtiva && visivel(abaAtiva)) return;
+
+    const primeiraLiberada = abas.find(visivel);
     if (primeiraLiberada) primeiraLiberada.click();
   }
 
@@ -104,7 +107,8 @@
   // ---------------- PRODUTOS (CRUD) ----------------
   async function carregarProdutos(){
     try {
-      const resposta = await Api.listarProdutos();
+      // Usa a lista do painel, que inclui os salgados inativos
+      const resposta = await Api.listarProdutosPainel();
       produtosCache = Array.isArray(resposta) ? resposta : (resposta.dados || []);
       renderizarTabelaProdutos();
     } catch (erro) {
@@ -183,6 +187,10 @@
     form.reset();
     document.getElementById('produtoId').value = '';
     document.getElementById('tituloModalProduto').textContent = 'Novo salgado';
+    // Estoque inicial só aparece no cadastro; depois o ajuste é feito na aba Estoque
+    document.getElementById('camposEstoqueInicial').style.display = codProduto ? 'none' : '';
+    document.getElementById('produtoEstoqueInicial').value = 0;
+    document.getElementById('produtoEstoqueMinimo').value = 5;
 
     if (codProduto){
       const produto = produtosCache.find(p => p.codProduto === codProduto);
@@ -217,11 +225,18 @@
     botao.innerHTML = '<span class="spinner"></span> Salvando...';
 
     try {
-      if (id) await Api.atualizarProduto(id, payload);
-      else await Api.criarProduto(payload);
+      if (id){
+        await Api.atualizarProduto(id, payload);
+      } else {
+        // No cadastro, o produto já nasce com o estoque inicial informado
+        payload.quantidade_atual = Number(document.getElementById('produtoEstoqueInicial').value) || 0;
+        payload.quantidade_minima = Number(document.getElementById('produtoEstoqueMinimo').value) || 0;
+        await Api.criarProduto(payload);
+      }
       Toast.sucesso(id ? 'Salgado atualizado!' : 'Salgado cadastrado!');
       fecharModal('modalProduto');
       carregarProdutos();
+      if (Auth.pode('pode_movimentar_estoque')) carregarEstoque();
     } catch (erro) {
       Toast.erro(erro.message || 'Não foi possível salvar o produto.');
     } finally {
@@ -238,7 +253,9 @@
       await Api.apagarProduto(codProduto);
       Toast.sucesso('Produto removido.');
       carregarProdutos();
+      if (Auth.pode('pode_movimentar_estoque')) carregarEstoque();
     } catch (erro) {
+      // Se o salgado já foi vendido, o backend explica que o certo é deixar inativo
       Toast.erro(erro.message || 'Não foi possível apagar o produto.');
     }
   }
@@ -246,7 +263,7 @@
   // ---------------- ESTOQUE ----------------
   async function carregarEstoque(){
     try {
-      const resposta = await Api.listarProdutos();
+      const resposta = await Api.listarProdutosPainel();
       const lista = Array.isArray(resposta) ? resposta : (resposta.dados || []);
       renderizarTabelaEstoque(lista);
     } catch (erro) {
@@ -269,7 +286,7 @@
       const situacao = atual === 0 ? ['cancelado', 'Sem estoque'] : (atual <= minima ? ['pendente_pagamento', 'Estoque baixo'] : ['entregue', 'Regular']);
       return `
         <tr>
-          <td>${p.nome}</td>
+          <td>${p.nome}${p.ativo === false ? ' <span style="color:var(--cor-texto-suave); font-size:.8rem;">(inativo)</span>' : ''}</td>
           <td>${atual}</td>
           <td>${minima}</td>
           <td><span class="selo-status ${situacao[0]}">${situacao[1]}</span></td>
@@ -301,6 +318,12 @@
       quantidade_minima: Number(document.getElementById('estoqueQuantidadeMinima').value)
     };
 
+    if (!Number.isInteger(payload.quantidade_atual) || !Number.isInteger(payload.quantidade_minima)
+        || payload.quantidade_atual < 0 || payload.quantidade_minima < 0){
+      Toast.erro('As quantidades precisam ser números inteiros iguais ou maiores que zero.');
+      return;
+    }
+
     try {
       if (estoqueId) await Api.atualizarEstoque(estoqueId, payload);
       else await Api.registrarMovimentoEstoque(payload);
@@ -308,6 +331,7 @@
       fecharModal('modalEstoque');
       carregarEstoque();
       carregarProdutos();
+      if (Auth.pode('pode_ver_relatorios')) carregarRelatorios();
     } catch (erro) {
       Toast.erro(erro.message || 'Não foi possível atualizar o estoque.');
     }
@@ -339,7 +363,7 @@
     const ctx = document.getElementById('graficoVendasCategoria');
     const dados = vendas?.vendasPorCategoria || [];
     const rotulos = dados.length ? dados.map(d => d.categoria) : ['Sem dados ainda'];
-    const valores = dados.length ? dados.map(d => d.totalVendido) : [0];
+    const valores = dados.length ? dados.map(d => Number(d.totalVendido)) : [0];
 
     if (graficoCategoria) graficoCategoria.destroy();
     graficoCategoria = new Chart(ctx, {
@@ -366,7 +390,7 @@
     const ctx = document.getElementById('graficoFaturamentoMensal');
     const dados = vendas?.faturamentoPorMes || [];
     const rotulos = dados.length ? dados.map(d => d.mes) : ['Sem dados ainda'];
-    const valores = dados.length ? dados.map(d => d.total) : [0];
+    const valores = dados.length ? dados.map(d => Number(d.total)) : [0];
 
     if (graficoFaturamento) graficoFaturamento.destroy();
     graficoFaturamento = new Chart(ctx, {

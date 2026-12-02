@@ -54,6 +54,7 @@
       const redirect = parametros.get('redirect');
       window.location.href = redirect && redirect.startsWith('/') ? redirect : Caminho.pagina('inicio.html');
     } catch (erro) {
+      // O backend responde 401 tanto para e-mail inexistente quanto para senha errada
       mensagemErro.textContent = erro.status === 401
         ? 'E-mail ou senha incorretos.'
         : (erro.message || 'Não foi possível entrar agora.');

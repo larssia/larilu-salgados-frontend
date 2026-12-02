@@ -1514,7 +1514,11 @@ table.tabela-dados tbody tr:hover {
   text-align: center;
 }
 
-.somente-logado, .somente-painel, .somente-dono {
+/* Escondidos até o nav.js liberar (classe .liberado) conforme o login.
+   Com o :not(), quando liberado, cada elemento volta ao display do seu próprio estilo. */
+.somente-logado:not(.liberado),
+.somente-painel:not(.liberado),
+.somente-dono:not(.liberado) {
   display: none;
 }
 

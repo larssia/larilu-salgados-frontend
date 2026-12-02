@@ -58,6 +58,48 @@
               </div>
             </div>
 
+            <h3 style="font-size:1rem; margin:24px 0 14px;" id="tituloEndereco">Endereço de entrega</h3>
+            <div class="aviso-caixa">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v5m0 3h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              Os pedidos são entregues neste endereço. Digite o CEP e completamos o resto via ViaCEP.
+            </div>
+            <div class="linha-campos--3" style="display:grid;">
+              <div class="campo">
+                <label for="cep">CEP</label>
+                <input type="text" id="cep" name="cep" placeholder="00000-000" inputmode="numeric" maxlength="9">
+                <div class="campo-erro" id="erroCep">Informe um CEP válido.</div>
+              </div>
+              <div class="campo" style="grid-column:span 2;">
+                <label for="logradouro">Rua / Logradouro</label>
+                <input type="text" id="logradouro" name="logradouro" placeholder="Preenchido automaticamente" readonly>
+              </div>
+            </div>
+            <div class="linha-campos--3" style="display:grid;">
+              <div class="campo">
+                <label for="numero">Número</label>
+                <input type="text" id="numero" name="numero" placeholder="123">
+                <div class="campo-erro" id="erroNumero">Informe o número.</div>
+              </div>
+              <div class="campo">
+                <label for="complemento">Complemento <span class="opcional">(opcional)</span></label>
+                <input type="text" id="complemento" name="complemento" placeholder="Apto, bloco...">
+              </div>
+              <div class="campo">
+                <label for="bairro">Bairro</label>
+                <input type="text" id="bairro" name="bairro" placeholder="Preenchido automaticamente" readonly>
+              </div>
+            </div>
+            <div class="linha-campos">
+              <div class="campo">
+                <label for="cidade">Cidade</label>
+                <input type="text" id="cidade" name="cidade" placeholder="Preenchido automaticamente" readonly>
+              </div>
+              <div class="campo">
+                <label for="uf">UF</label>
+                <input type="text" id="uf" name="uf" placeholder="--" readonly>
+              </div>
+            </div>
+
             <div style="display:flex; gap:12px; margin-top:10px; flex-wrap:wrap;">
               <button type="submit" class="btn btn-primario" id="botaoSalvarCompleto" data-modo="completo">Salvar todas as alterações (PUT)</button>
               <button type="button" class="btn btn-secundario" id="botaoSalvarTelefone">Atualizar só o telefone (PATCH)</button>

@@ -144,6 +144,16 @@
           <select id="produtoCategoria" required></select>
         </div>
       </div>
+      <div class="linha-campos" id="camposEstoqueInicial">
+        <div class="campo">
+          <label for="produtoEstoqueInicial">Estoque inicial</label>
+          <input type="number" id="produtoEstoqueInicial" min="0" step="1" value="0">
+        </div>
+        <div class="campo">
+          <label for="produtoEstoqueMinimo">Estoque mínimo</label>
+          <input type="number" id="produtoEstoqueMinimo" min="0" step="1" value="5">
+        </div>
+      </div>
       <div class="campo">
         <label for="produtoImagem">URL da imagem <span class="opcional">(opcional)</span></label>
         <input type="url" id="produtoImagem" placeholder="https://...">
@@ -174,11 +184,11 @@
       <div class="linha-campos">
         <div class="campo">
           <label for="estoqueQuantidadeAtual">Quantidade atual</label>
-          <input type="number" id="estoqueQuantidadeAtual" min="0" required>
+          <input type="number" id="estoqueQuantidadeAtual" min="0" step="1" required>
         </div>
         <div class="campo">
           <label for="estoqueQuantidadeMinima">Quantidade mínima</label>
-          <input type="number" id="estoqueQuantidadeMinima" min="0" required>
+          <input type="number" id="estoqueQuantidadeMinima" min="0" step="1" required>
         </div>
       </div>
       <button type="submit" class="btn btn-primario btn-bloco">Salvar estoque</button>
